@@ -4,7 +4,7 @@ import net.bandit.many_bows.config.MigratableConfig;
 
 public final class RelicConfig implements MigratableConfig {
     /** Bump when shipped balance defaults change; see {@link #migrate()}. */
-    public static final int CURRENT_VERSION = 3;
+    public static final int CURRENT_VERSION = 4;
 
     // Absent from pre-versioned files, so it keeps this initializer and migration runs.
     public int configVersion = 0;
@@ -20,7 +20,7 @@ public final class RelicConfig implements MigratableConfig {
     // Lances, dragon dive and dragonfire grow by the same percentage gear adds to the arrow.
     public boolean scaleAbilitiesWithGear = true;
     public float fragmentChance = 0.25f, bluntedEdgeChance = 0.18f;
-    public boolean affectPlayers = false, protectPets = true;
+    public boolean affectPlayers = true, protectPets = true;
 
     public static RelicConfig defaults() {
         RelicConfig config = new RelicConfig();
@@ -58,6 +58,11 @@ public final class RelicConfig implements MigratableConfig {
         }
 
         // v3: only adds gear-scaling fields (filled from initializers); rewrite so they appear in the file.
+
+        if (configVersion < 4) {
+            // v4: relic bows damage enemy players by default (still respecting PvP and team rules).
+            if (!affectPlayers) affectPlayers = d.affectPlayers;
+        }
 
         configVersion = CURRENT_VERSION;
         return true;

@@ -95,7 +95,10 @@ public class RelicArrow extends AbstractArrow {
     public static boolean validTarget(LivingEntity target, Entity owner) {
         if (!target.isAlive() || target == owner || target.isInvulnerable() || target.isSpectator()) return false;
         if (owner != null && (owner.isAlliedTo(target) || target.isAlliedTo(owner))) return false;
-        if (target instanceof Player && !RelicConfig.get().affectPlayers) return false;
+        if (target instanceof Player targetPlayer) {
+            if (!RelicConfig.get().affectPlayers) return false;
+            if (owner instanceof Player ownerPlayer && !ownerPlayer.canHarmPlayer(targetPlayer)) return false;
+        }
         return !RelicConfig.get().protectPets || !(target instanceof TamableAnimal pet) || !pet.isTame();
     }
 
@@ -342,7 +345,10 @@ public class RelicArrow extends AbstractArrow {
             beam(server, from, to, ParticleTypes.DRAGON_BREATH);
             for (LivingEntity target : server.getEntitiesOfClass(LivingEntity.class, new AABB(from, to).inflate(3))) {
                 if (distanceToSegment(target.position(), from, to) <= (empowered ? 4 : 2) && validTarget(target, getOwner())) {
-                    deal(target, RelicConfig.get().dragonDiveDamage * abilityScale * (empowered ? 2 : 1)); target.push(0, 0.7, 0); target.igniteForSeconds(4);
+                    if (deal(target, RelicConfig.get().dragonDiveDamage * abilityScale * (empowered ? 2 : 1))) {
+                        target.push(0, 0.7, 0);
+                        target.igniteForSeconds(4);
+                    }
                 }
             }
             server.playSound(null, blockPosition(), SoundEvents.ENDER_DRAGON_GROWL, SoundSource.PLAYERS, 1, 0.7f);
